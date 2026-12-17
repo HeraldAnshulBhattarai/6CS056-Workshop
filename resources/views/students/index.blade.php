@@ -1,51 +1,56 @@
+
 @extends('layouts.app')
 
 @section('title', 'Students')
 
 @section('content')
+    <h1>Students</h1>
 
-<h2>Student Management</h2>
+    <a href="{{ route('students.create') }}" class="btn btn-primary">
+        Add New Student
+    </a>
 
-@if(session('success'))
-    <p class="success">{{ session('success') }}</p>
-@endif
+    @if($students->isEmpty())
+        <p>No students found.</p>
+    @else
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Age</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
-<a href="{{ route('students.create') }}" class="btn">+ Add New Student</a>
+            <tbody>
+                @foreach($students as $student)
+                    <tr>
+                        <td>{{ $student->id }}</td>
+                        <td>{{ $student->name }}</td>
+                        <td>{{ $student->email }}</td>
+                        <td>{{ $student->phone }}</td>
+                        <td>{{ $student->age ?? 'N/A' }}</td>
+                        <td>
+                            <a href="{{ route('students.show', $student) }}"
+                               class="btn btn-secondary">
+                                View
+                            </a>
 
-<table>
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+                            <a href="{{ route('students.edit', $student) }}"
+                               class="btn btn-success">
+                                Edit
+                            </a>
 
-    <tbody>
-        @forelse($students as $student)
-            <tr>
-                <td>{{ $student->id }}</td>
-                <td>{{ $student->name }}</td>
-                <td>{{ $student->email }}</td>
-                <td>{{ $student->phone }}</td>
-                <td>
-                    <a href="{{ route('students.edit', $student->id) }}">Edit</a>
-
-                    <form action="{{ route('students.destroy', $student->id) }}" method="POST" style="display:inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="danger" onclick="return confirm('Delete this student?')">Delete</button>
-                    </form>
-                </td>
-            </tr>
-        @empty
-            <tr>
-                <td colspan="5">No students registered yet.</td>
-            </tr>
-        @endforelse
-    </tbody>
-</table>
-
+                            <x-delete-form
+                                :action="route('students.destroy', $student)"
+                            />
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
 @endsection

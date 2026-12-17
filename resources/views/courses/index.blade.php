@@ -4,54 +4,55 @@
 @section('title', 'Courses')
 
 @section('content')
+    <h1>Courses</h1>
 
-<h2>Course Management</h2>
+    <a href="{{ route('courses.create') }}" class="btn btn-primary">
+        Add New Course
+    </a>
 
-@if(session('success'))
-    <p class="success">{{ session('success') }}</p>
-@endif
+    @if($courses->isEmpty())
+        <p>No courses found.</p>
+    @else
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Course Name</th>
+                    <th>Duration</th>
+                    <th>Fee</th>
+                    <th>Difficulty</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
-<a href="{{ route('courses.create') }}" class="btn">+ Add New Course</a>
-<a href="{{ route('students.index') }}" class="btn">View Students</a>
+            <tbody>
+                @foreach($courses as $course)
+                    <tr>
+                        <td>{{ $course->id }}</td>
+                        <td>{{ $course->name }}</td>
+                        <td>{{ $course->duration }} days</td>
+                        <td>{{ $course->fee }}</td>
+                        <td>{{ $course->difficulty }}</td>
+                        <td>{{ $course->is_active ? 'Active' : 'Inactive' }}</td>
+                        <td>
+                            <a href="{{ route('courses.show', $course) }}"
+                               class="btn btn-secondary">
+                                View
+                            </a>
 
-<table>
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Course Name</th>
-            <th>Duration (Weeks)</th>
-            <th>Fee</th>
-            <th>Difficulty</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+                            <a href="{{ route('courses.edit', $course) }}"
+                               class="btn btn-success">
+                                Edit
+                            </a>
 
-    <tbody>
-        @forelse($courses as $course)
-            <tr>
-                <td>{{ $course->id }}</td>
-                <td>{{ $course->name }}</td>
-                <td>{{ $course->duration }}</td>
-                <td>{{ $course->fee }}</td>
-                <td>{{ $course->difficulty }}</td>
-                <td>{{ $course->is_active ? 'Active' : 'Inactive' }}</td>
-                <td>
-                    <a href="{{ route('courses.edit', $course->id) }}">Edit</a>
-
-                    <form action="{{ route('courses.destroy', $course->id) }}" method="POST" style="display:inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="danger" onclick="return confirm('Delete this course?')">Delete</button>
-                    </form>
-                </td>
-            </tr>
-        @empty
-            <tr>
-                <td colspan="7">No courses available yet.</td>
-            </tr>
-        @endforelse
-    </tbody>
-</table>
-
+                            <x-delete-form
+                                :action="route('courses.destroy', $course)"
+                            />
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
 @endsection
